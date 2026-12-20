@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private String pendingName;
     private String pendingUrl;
     private String pendingPhoto = ""; // PNG en base64; vacío = usar el logo del sitio
+    private String pendingConfig = "{}";
     private ValueCallback<Uri[]> photoCallback;
     private String userAgent;
     private String updateRepo = "";
@@ -66,6 +67,7 @@ public class MainActivity extends Activity {
             pendingName = state.getString("name");
             pendingUrl = state.getString("url");
             pendingPhoto = state.getString("photo", "");
+            pendingConfig = state.getString("config", "{}");
         }
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -140,22 +142,40 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void generate(final String name, final String url, final String photo) {
+        public void generate(final String name, final String url, final String photo,
+                             final String config) {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    chooseDestination(name.trim(), url.trim(), photo);
+                    chooseDestination(name.trim(), url.trim(), photo, config);
                 }
             });
         }
     }
 
-    private void chooseDestination(String name, String url, String photo) {
+    private void chooseDestination(String name, String url, String photo, String config) {
         Uri parsed = Uri.parse(url);
         boolean web = "https".equals(parsed.getScheme()) || "http".equals(parsed.getScheme());
         if (name.isEmpty() || name.length() > 40 || !web
                 || parsed.getHost() == null || parsed.getHost().isEmpty()) {
             report("error", "Revisá el nombre y el link.");
+            return;
+        }
+        try {
+            JSONObject options = new JSONObject(config);
+            String mode = options.optString("barColorMode", "auto");
+            String color = options.optString("barColor", "#ffffff");
+            if (!mode.equals("auto") && !mode.equals("custom")) mode = "auto";
+            if (!color.matches("#[0-9a-fA-F]{6}")) color = "#ffffff";
+            pendingConfig = new JSONObject()
+                    .put("camera", options.optBoolean("camera", false))
+                    .put("microphone", options.optBoolean("microphone", false))
+                    .put("location", options.optBoolean("location", false))
+                    .put("barColorMode", mode)
+                    .put("barColor", color)
+                    .toString();
+        } catch (Exception e) {
+            report("error", "No se pudieron leer las opciones elegidas.");
             return;
         }
         pendingName = name;
@@ -192,12 +212,13 @@ public class MainActivity extends Activity {
         final String name = pendingName;
         final String url = pendingUrl;
         final String photo = pendingPhoto;
+        final String config = pendingConfig;
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
                     Bitmap logo = photo.isEmpty() ? siteLogo(url) : photoLogo(photo);
-                    byte[] apk = createApk(name, url, logo);
+                    byte[] apk = createApk(name, url, logo, config);
                     OutputStream out = getContentResolver().openOutputStream(target, "w");
                     try {
                         out.write(apk);
@@ -221,7 +242,7 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private byte[] createApk(String name, String url, Bitmap logo) throws Exception {
+    private byte[] createApk(String name, String url, Bitmap logo, String options) throws Exception {
         // El identificador depende del link: regenerar el mismo sitio actualiza la app instalada.
         byte[] hash = MessageDigest.getInstance("SHA-256").digest(url.getBytes("UTF-8"));
         StringBuilder id = new StringBuilder("com.webapk.a");
@@ -230,9 +251,10 @@ public class MainActivity extends Activity {
         Map<String, String> manifest = new HashMap<String, String>();
         manifest.put("com.webapk.template", id.toString());
         manifest.put("__APP_NAME__", name);
+        manifest.put("__CAPTURE_AUTHORITY__", id.toString() + ".capture");
 
         Map<String, byte[]> files = new HashMap<String, byte[]>();
-        JSONObject config = new JSONObject().put("name", name).put("url", url);
+        JSONObject config = new JSONObject(options).put("name", name).put("url", url);
         files.put("assets/config.json", config.toString().getBytes("UTF-8"));
         files.put("res/mipmap-xxxhdpi-v4/ic_launcher.png", logo != null ? png(logo) : png(letterIcon(name, hash)));
 
@@ -439,5 +461,6 @@ public class MainActivity extends Activity {
         state.putString("name", pendingName);
         state.putString("url", pendingUrl);
         state.putString("photo", pendingPhoto);
+        state.putString("config", pendingConfig);
     }
 }

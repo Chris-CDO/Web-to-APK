@@ -7,8 +7,8 @@ ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar
 DX=${DX:-dalvik-exchange}
 KEYSTORE=${KEYSTORE:-keystore/webaapk.keystore}
 # Cada versión nueva necesita un VERSION_CODE mayor para actualizar la anterior.
-VERSION_CODE=${VERSION_CODE:-3}
-VERSION_NAME=${VERSION_NAME:-1.1.1}
+VERSION_CODE=${VERSION_CODE:-9}
+VERSION_NAME=${VERSION_NAME:-1.1.7}
 # Repositorio de GitHub (usuario/nombre) donde la app busca actualizaciones.
 UPDATE_REPO=${UPDATE_REPO:-}
 OUT=build

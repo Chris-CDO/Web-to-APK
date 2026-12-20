@@ -2,6 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.webapk.template" android:versionCode="1" android:versionName="1.0">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
     <application android:label="__APP_NAME__" android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme" android:usesCleartextTraffic="true">
         <activity android:name="com.webapk.template.MainActivity" android:exported="true"
@@ -12,5 +23,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider android:name="com.webapk.template.CaptureFileProvider"
+            android:authorities="__CAPTURE_AUTHORITY__" android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

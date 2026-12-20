@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Alert, AppBar, Avatar, Box, Button, Card, CardContent, CircularProgress, Container, CssBaseline,
+  Alert, AppBar, Avatar, Box, Button, Card, CardContent, Checkbox, CircularProgress, Container, CssBaseline,
+  FormControlLabel,
   IconButton, InputAdornment, Stack, SvgIcon, TextField, ThemeProvider, ToggleButton, ToggleButtonGroup, Toolbar, Typography,
   createTheme, useMediaQuery,
 } from '@mui/material';
@@ -73,6 +74,13 @@ function App() {
   const [tried, setTried] = useState(false);
   const [logoSource, setLogoSource] = useState(() => load('logoSource') || 'site');
   const [photo, setPhoto] = useState(() => load('photo'));
+  const [permissions, setPermissions] = useState(() => ({
+    camera: load('permission-camera') === 'true',
+    microphone: load('permission-microphone') === 'true',
+    location: load('permission-location') === 'true',
+  }));
+  const [barColorMode, setBarColorMode] = useState(() => load('bar-color-mode') || 'auto');
+  const [barColor, setBarColor] = useState(() => load('bar-color') || '#ffffff');
   const [photoFailed, setPhotoFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
@@ -100,6 +108,13 @@ function App() {
   useEffect(() => {
     store('url', url); store('name', name); store('logoSource', logoSource); store('photo', photo);
   }, [url, name, logoSource, photo]);
+  useEffect(() => {
+    store('permission-camera', String(permissions.camera));
+    store('permission-microphone', String(permissions.microphone));
+    store('permission-location', String(permissions.location));
+    store('bar-color-mode', barColorMode);
+    store('bar-color', barColor);
+  }, [permissions, barColorMode, barColor]);
   useEffect(() => {
     window.onApkResult = (r) => {
       setBusy(false);
@@ -138,7 +153,8 @@ function App() {
       return;
     }
     setBusy(true);
-    window.Android.generate(name.trim(), finalUrl, usePhoto ? photo.split(',')[1] : '');
+    const config = JSON.stringify({ ...permissions, barColorMode, barColor });
+    window.Android.generate(name.trim(), finalUrl, usePhoto ? photo.split(',')[1] : '', config);
   };
 
   const change = (setter) => (e) => { setter(e.target.value); setResult(null); };
@@ -226,6 +242,60 @@ function App() {
                   <Typography variant="caption" color="error" component="p" role="alert" sx={{ mt: 1 }}>
                     {photoFailed ? 'No se pudo leer esa imagen. Probá con un JPG o PNG.' : 'Elegí una foto'}
                   </Typography>
+                )}
+              </Box>
+              <Box>
+                <Typography variant="subtitle2" id="permissions-label">Permisos de la web</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Android pedirá autorización en cada APK cuando el sitio use una función o se abra la cámara.
+                </Typography>
+                <Stack sx={{ mt: 1 }}>
+                  {[
+                    ['camera', 'Cámara'],
+                    ['microphone', 'Micrófono'],
+                    ['location', 'Ubicación'],
+                  ].map(([key, label]) => (
+                    <FormControlLabel
+                      key={key}
+                      control={
+                        <Checkbox
+                          checked={permissions[key]}
+                          disabled={busy}
+                          onChange={(event) => {
+                            setPermissions((current) => ({ ...current, [key]: event.target.checked }));
+                            setResult(null);
+                          }}
+                        />
+                      }
+                      label={label}
+                    />
+                  ))}
+                </Stack>
+              </Box>
+              <Box>
+                <Typography variant="subtitle2" id="bar-color-label" sx={{ mb: 1 }}>
+                  Color de la barra superior
+                </Typography>
+                <ToggleButtonGroup
+                  exclusive fullWidth size="small" color="primary" value={barColorMode} disabled={busy}
+                  aria-labelledby="bar-color-label"
+                  onChange={(e, value) => { if (value) { setBarColorMode(value); setResult(null); } }}
+                  sx={{ '& .MuiToggleButton-root': { textTransform: 'none' } }}
+                >
+                  <ToggleButton value="auto">Automático</ToggleButton>
+                  <ToggleButton value="custom">Personalizado</ToggleButton>
+                </ToggleButtonGroup>
+                {barColorMode === 'auto' ? (
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    Sigue el color visible en el borde superior de la página al desplazarte.
+                  </Typography>
+                ) : (
+                  <TextField
+                    label="Color" type="color" value={barColor} disabled={busy} fullWidth
+                    onChange={(event) => { setBarColor(event.target.value); setResult(null); }}
+                    sx={{ mt: 2 }}
+                    slotProps={{ inputLabel: { shrink: true }, htmlInput: { 'aria-label': 'Color de la barra superior' } }}
+                  />
                 )}
               </Box>
               <Button

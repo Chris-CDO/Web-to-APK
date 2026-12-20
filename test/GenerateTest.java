@@ -16,9 +16,11 @@ public class GenerateTest {
         ks.load(new FileInputStream("keystore/webaapk.keystore"), "android".toCharArray());
         Map<String, String> m = new HashMap<String, String>();
         m.put("com.webapk.template", "com.webapk.a0123456789abcdef");
+        m.put("__CAPTURE_AUTHORITY__", "com.webapk.a0123456789abcdef.capture");
         m.put("__APP_NAME__", args[1]);
         Map<String, byte[]> f = new HashMap<String, byte[]>();
-        f.put("assets/config.json", "{\"url\":\"https://example.com/\"}".getBytes("UTF-8"));
+        f.put("assets/config.json",
+                "{\"url\":\"https://example.com/\",\"camera\":true}".getBytes("UTF-8"));
         // Archivo grande para probar la firma con varios bloques de 1 MB.
         byte[] big = new byte[3000000];
         new java.util.Random(1).nextBytes(big);

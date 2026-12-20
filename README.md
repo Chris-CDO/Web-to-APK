@@ -31,6 +31,13 @@ El ícono de cada app generada se toma del sitio (manifest, apple-touch-icon o f
 los SVG no se admiten). Si no hay uno legible, se usa la inicial del nombre.
 También se puede elegir una foto, que se recorta al centro en formato cuadrado.
 
+Al generar cada APK se pueden habilitar cámara, micrófono y ubicación. Android solicita
+su autorización en cada APK cuando el sitio los necesita o se abre la cámara; solo se
+aceptan solicitudes del mismo origen que la página abierta. Los campos para subir imágenes
+ofrecen un selector explícito para cámara y galería.
+La barra de estado puede usar un color manual o seguir el fondo (incluidos degradados)
+visible en la parte superior de la página mientras se desplaza.
+
 Con el secret `KEYSTORE_BASE64`, el workflow publica cada compilación en Releases con una
 versión mayor. La app avisa cuando hay una nueva y permite descargarla. La búsqueda dentro
 de la app requiere que el repositorio sea público.
