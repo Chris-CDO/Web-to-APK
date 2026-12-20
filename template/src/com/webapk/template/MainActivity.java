@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.DownloadListener;
+import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -112,10 +113,15 @@ public class MainActivity extends Activity {
         root.addView(errorView, match());
         setContentView(root);
 
+        CookieManager cookies = CookieManager.getInstance();
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(web, true);
+
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setBuiltInZoomControls(true);
@@ -676,6 +682,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         colorHandler.removeCallbacks(sampleColor);
         web.onPause();
+        CookieManager.getInstance().flush();
         super.onPause();
     }
 
@@ -689,6 +696,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         colorHandler.removeCallbacks(sampleColor);
+        CookieManager.getInstance().flush();
         root.removeView(web);
         web.destroy();
         super.onDestroy();

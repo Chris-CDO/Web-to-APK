@@ -37,6 +37,8 @@ aceptan solicitudes del mismo origen que la página abierta. Los campos para sub
 ofrecen un selector explícito para cámara y galería.
 La barra de estado puede usar un color manual o seguir el fondo (incluidos degradados)
 visible en la parte superior de la página mientras se desplaza.
+La WebView conserva almacenamiento web, acepta cookies de terceros para flujos de inicio
+de sesión y las escribe a disco cuando la aplicación pasa a segundo plano.
 
 Con el secret `KEYSTORE_BASE64`, el workflow publica cada compilación en Releases con una
 versión mayor. La app avisa cuando hay una nueva y permite descargarla. La búsqueda dentro
